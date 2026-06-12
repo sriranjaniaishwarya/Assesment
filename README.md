@@ -36,8 +36,10 @@ npm run test:headed
 3. Run:
 
 ```bash
-npm test
+USE_LT=true npm run test:cloud
 ```
+
+> Note: cloud execution consumes LambdaTest desktop automation minutes and requires valid credentials.
 
 ## View HTML Report
 

@@ -4,8 +4,9 @@
   "description": "Playwright 101 Assignment – TestMu AI Selenium Playground",
   "type": "module",
   "scripts": {
-    "test": "npx playwright test",
+    "test": "npm run test:local",
     "test:local": "npx playwright test --config=playwright.local.config.js",
+    "test:cloud": "node test-runner.js",
     "test:headed": "npx playwright test --headed --config=playwright.local.config.js",
     "report": "npx playwright show-report"
   },

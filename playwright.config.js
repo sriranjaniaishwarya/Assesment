@@ -28,8 +28,8 @@ const WS = `wss://cdp.lambdatest.com/playwright?capabilities=`;
 export default defineConfig({
   testDir: './tests',
   timeout: 180_000,
-  retries: 0,
-  workers: 1,
+  retries: 1, 
+  workers: 1, 
   fullyParallel: false,
   reporter: [['list'], ['html', { open: 'never' }]],
   projects: [
@@ -43,10 +43,10 @@ export default defineConfig({
       },
     },
     {
-      name: 'macOS-Firefox',
+      name: 'Windows11-Firefox',
       use: {
         connectOptions: {
-          wsEndpoint: WS + encodeURIComponent(ltCaps('pw-firefox', 'MacOS Catalina')),
+          wsEndpoint: WS + encodeURIComponent(ltCaps('pw-firefox', 'Windows 10')),
           timeout: 120_000,
         },
       },

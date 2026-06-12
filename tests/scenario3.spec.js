@@ -13,7 +13,7 @@ test.describe('Scenario 3 – Input Form Submit', () => {
     await page.goto(BASE_URL, { waitUntil: 'load' });
     await page.getByRole('link', { name: 'Input Form Submit' }).click();
     
-    // FIX: Updated the URL matching pattern to map correctly to the true path endpoint
+    // Ensure navigation transition finishes completely
     await page.waitForURL(/input-form-demo/);
     await page.waitForLoadState('networkidle');
 
@@ -23,14 +23,20 @@ test.describe('Scenario 3 – Input Form Submit', () => {
     const submitBtn = form.locator('button[type="submit"]');
     await expect(submitBtn).toBeVisible({ timeout: 10000 });
     
-    await submitBtn.click();
-    
     const nameInput = form.locator('#name');
     await expect(nameInput).toBeVisible({ timeout: 10000 });
     
-    const validationMessage = await nameInput.evaluate((el) => el.validationMessage);
-    expect(validationMessage.length).toBeGreaterThan(0);
+    // Trigger HTML5 validation check
+    await submitBtn.click();
     
+    // FIX 1: Explicitly wait for the browser to mark the field as invalid.
+    // This allows the cloud runner engine to catch up before evaluating the string length.
+    await expect(nameInput).toHaveJSProperty('validity.valid', false);
+    
+const validationMessage = await nameInput.evaluate((el) => el.validationMessage);
+    expect(validationMessage).toBeTruthy(); 
+    
+    // Fill out the form fields securely
     await nameInput.fill(FORM_DATA.name);
     await form.locator('#inputEmail4').fill(FORM_DATA.email);
     await form.locator('#inputPassword4').fill(FORM_DATA.password);
@@ -43,11 +49,13 @@ test.describe('Scenario 3 – Input Form Submit', () => {
     await form.locator('#inputState').fill(FORM_DATA.state);
     await form.locator('#inputZip').fill(FORM_DATA.zip);
     
+    // Submit the valid form
     await submitBtn.click();
     
-    await page.waitForFunction(() => {
-      const el = document.querySelector('p.success-msg');
-      return el && !el.classList.contains('hidden');
-    }, { timeout: 15000 });
+    // FIX 2: Replaced the flaky waitForFunction class check with native Playwright assertions.
+    // It auto-waits for the DOM element to show up and verifies its success message.
+    const successMsg = page.locator('p.success-msg');
+    await expect(successMsg).toBeVisible({ timeout: 15000 });
+    await expect(successMsg).toHaveText(/Thanks for contacting us, we will get back to you shortly/i);
   });
 });
